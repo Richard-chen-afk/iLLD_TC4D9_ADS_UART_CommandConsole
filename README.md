@@ -25,6 +25,8 @@ AURIX TC4D9 UART command console with LED pattern selection and TMADC AN41 acces
 | `adc read` | Perform one AN41 conversion and print its raw result, even if streaming is off. |
 | `adc stream on` | Enable periodic AN41 conversions and raw output. |
 | `adc stream off` | Pause periodic AN41 conversions. |
+| `gpio read` | Read and report the current commanded P00.6 level and sampled P00.6/P00.7 pin levels. |
+| `gpio loopback` | Drive P00.6 low and high, report whether P00.7 follows each level, then restore the original P00.6 output level. |
 
 The command line is limited to 63 printable characters. Backspace is supported. Unrecognized or overlength commands return an error.
 
@@ -36,7 +38,8 @@ The command line is limited to 63 printable characters. Backspace is supported. 
 - While a command line is partially entered, periodic `AN41 raw` output is temporarily skipped so it does not interrupt the terminal input line. ADC conversions continue; raw output resumes after the command line is completed.
 - `AN41 raw=<value>` is the unscaled ADC code; firmware does not convert it to volts.
 - The eight LEDs continue their selected pattern independently of ADC streaming. `S301` short press cycles LED patterns and toggles the existing P00.6 GPIO output. A long press toggles ADC streaming.
-- The optional GPIO loopback report reads P00.6 and P00.7. A jumper between those pins is only needed to use that check; do not connect them to a supply or ground for the loopback test.
+- `gpio loopback` requires a jumper between P00.6 and P00.7 for a meaningful result. Before running it, ensure those pins are not connected to another output or external supply; the command actively drives P00.6 low and high, then restores its previous level. Without the jumper, P00.7 may float and the reported result is not meaningful.
+- GPIO `MATCH` means the requested P00.6 level, sampled P00.6 level, and sampled P00.7 level all agree.
 
 ## ADS project
 

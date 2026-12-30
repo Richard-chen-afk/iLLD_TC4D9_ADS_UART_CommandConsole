@@ -311,6 +311,7 @@ boolean sendGpioLoopbackStatus(boolean commandedOutputHigh,
 {
     uint8 message[UART_GPIO_MESSAGE_SIZE];
     const char *suffix;
+    boolean loopbackMatch;
     Ifx_SizeT messageLength = 0u;
     Ifx_SizeT index;
     Ifx_SizeT bytesToWrite;
@@ -345,8 +346,10 @@ boolean sendGpioLoopbackStatus(boolean commandedOutputHigh,
     message[messageLength] = (inputPinHigh == TRUE) ? (uint8)'1' : (uint8)'0';
     messageLength++;
 
-    suffix = (outputPinHigh == inputPinHigh) ? UART_GPIO_MATCH_SUFFIX : UART_GPIO_MISMATCH_SUFFIX;
-    for (index = 0u; index < ((outputPinHigh == inputPinHigh) ?
+    loopbackMatch = ((commandedOutputHigh == outputPinHigh) &&
+                     (outputPinHigh == inputPinHigh)) ? TRUE : FALSE;
+    suffix = (loopbackMatch == TRUE) ? UART_GPIO_MATCH_SUFFIX : UART_GPIO_MISMATCH_SUFFIX;
+    for (index = 0u; index < ((loopbackMatch == TRUE) ?
                               (sizeof(UART_GPIO_MATCH_SUFFIX) - 1u) :
                               (sizeof(UART_GPIO_MISMATCH_SUFFIX) - 1u)); index++)
     {

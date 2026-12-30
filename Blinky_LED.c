@@ -349,10 +349,10 @@ const char *getBlinkyLedModeName(void)
     }
 }
 
-/* Toggle the requested P00.6 output level. */
-void toggleGpioLoopbackOutput(void)
+/* Drive the dedicated P00.6 GPIO loopback output to the requested level. */
+void setGpioLoopbackOutput(boolean outputHigh)
 {
-    g_p006OutputLevel = (g_p006OutputLevel == TRUE) ? FALSE : TRUE;
+    g_p006OutputLevel = (outputHigh == TRUE) ? TRUE : FALSE;
 
     if (g_p006OutputLevel == TRUE)
     {
@@ -364,12 +364,19 @@ void toggleGpioLoopbackOutput(void)
     }
 }
 
+/* Toggle the requested P00.6 output level. */
+void toggleGpioLoopbackOutput(void)
+{
+    setGpioLoopbackOutput((g_p006OutputLevel == TRUE) ? FALSE : TRUE);
+}
+
 /* Read the physical P00.6 pad and P00.7 input after the output has been driven. */
 void sampleGpioLoopbackPins(void)
 {
     g_p006PinLevel = IfxPort_getPinState(GPIO_LOOPBACK_PORT, GPIO_LOOPBACK_OUTPUT_PIN);
     g_p007InputLevel = IfxPort_getPinState(GPIO_LOOPBACK_PORT, GPIO_LOOPBACK_INPUT_PIN);
-    g_gpioLoopbackMatch = (g_p006PinLevel == g_p007InputLevel) ? TRUE : FALSE;
+    g_gpioLoopbackMatch = ((g_p006OutputLevel == g_p006PinLevel) &&
+                           (g_p006PinLevel == g_p007InputLevel)) ? TRUE : FALSE;
 }
 
 static void displayCurrentLedMode(void)

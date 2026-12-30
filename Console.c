@@ -133,6 +133,51 @@ static void consoleSendStatus(void)
     }
 }
 
+static void consoleSendGpioRead(void)
+{
+    sampleGpioLoopbackPins();
+
+    if (sendGpioLoopbackStatus(g_p006OutputLevel,
+                               g_p006PinLevel,
+                               g_p007InputLevel) != TRUE)
+    {
+        g_uartStatus = UART_STATUS_TX_ERROR;
+    }
+}
+
+static void consoleRunGpioLoopbackTest(void)
+{
+    boolean originalOutputLevel = g_p006OutputLevel;
+    boolean lowOutputPinLevel;
+    boolean lowInputPinLevel;
+    boolean highOutputPinLevel;
+    boolean highInputPinLevel;
+
+    setGpioLoopbackOutput(FALSE);
+    sampleGpioLoopbackPins();
+    lowOutputPinLevel = g_p006PinLevel;
+    lowInputPinLevel = g_p007InputLevel;
+
+    setGpioLoopbackOutput(TRUE);
+    sampleGpioLoopbackPins();
+    highOutputPinLevel = g_p006PinLevel;
+    highInputPinLevel = g_p007InputLevel;
+
+    /* Restore the output before doing potentially blocking UART writes. */
+    setGpioLoopbackOutput(originalOutputLevel);
+    sampleGpioLoopbackPins();
+
+    if (sendGpioLoopbackStatus(FALSE, lowOutputPinLevel, lowInputPinLevel) != TRUE)
+    {
+        g_uartStatus = UART_STATUS_TX_ERROR;
+    }
+
+    if (sendGpioLoopbackStatus(TRUE, highOutputPinLevel, highInputPinLevel) != TRUE)
+    {
+        g_uartStatus = UART_STATUS_TX_ERROR;
+    }
+}
+
 static void consoleExecuteCommand(void)
 {
     uint8 modeIndex;
@@ -150,10 +195,19 @@ static void consoleExecuteCommand(void)
         consoleWriteText("  help\r\n  status\r\n  led next\r\n");
         consoleWriteText("  led mode 0..3 (chase, bounce, blink, binary)\r\n");
         consoleWriteText("  adc read\r\n  adc stream on|off\r\n");
+        consoleWriteText("  gpio read\r\n  gpio loopback\r\n");
     }
     else if (consoleCommandEquals(g_consoleCommand, "status") == TRUE)
     {
         consoleSendStatus();
+    }
+    else if (consoleCommandEquals(g_consoleCommand, "gpio read") == TRUE)
+    {
+        consoleSendGpioRead();
+    }
+    else if (consoleCommandEquals(g_consoleCommand, "gpio loopback") == TRUE)
+    {
+        consoleRunGpioLoopbackTest();
     }
     else if (consoleCommandEquals(g_consoleCommand, "led next") == TRUE)
     {

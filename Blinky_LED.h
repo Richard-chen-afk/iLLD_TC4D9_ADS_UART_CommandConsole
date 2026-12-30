@@ -46,6 +46,7 @@ boolean consumeS301LongPressEvent(void);
 void cycleBlinkyLedMode(void);
 boolean setBlinkyLedMode(uint8 modeIndex);
 const char *getBlinkyLedModeName(void);
+void setGpioLoopbackOutput(boolean outputHigh);
 void toggleGpioLoopbackOutput(void);
 void sampleGpioLoopbackPins(void);
 
