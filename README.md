@@ -33,6 +33,7 @@ The command line is limited to 63 printable characters. Backspace is supported. 
 - ADC streaming starts OFF. `adc read` remains available while streaming is off.
 - When streaming is ON, one conversion is requested per main-loop cycle. The LED wait is configured as 300 ms; the sampling interval also includes ADC and UART processing, and has not been measured.
 - UART RX is serviced during the LED wait in the existing 5 ms polling slices, so command echo/response does not wait for the full LED step. ADC conversion and UART transmit operations are synchronous and can still delay the main loop.
+- While a command line is partially entered, periodic `AN41 raw` output is temporarily skipped so it does not interrupt the terminal input line. ADC conversions continue; raw output resumes after the command line is completed.
 - `AN41 raw=<value>` is the unscaled ADC code; firmware does not convert it to volts.
 - The eight LEDs continue their selected pattern independently of ADC streaming. `S301` short press cycles LED patterns and toggles the existing P00.6 GPIO output. A long press toggles ADC streaming.
 - The optional GPIO loopback report reads P00.6 and P00.7. A jumper between those pins is only needed to use that check; do not connect them to a supply or ground for the loopback test.

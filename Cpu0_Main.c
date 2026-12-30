@@ -111,20 +111,33 @@ void core0_main(void)
             }
         }
 
+        if (uartReady == TRUE)
+        {
+            /* Drain bytes that arrived at the end of the LED polling interval. */
+            consolePoll();
+        }
+
         if (g_tmadcAn41SamplingEnabled == TRUE)
         {
             sampleTMADC_AN41();
 
-            if ((g_tmadcAn41Status == TMADC_AN41_STATUS_RESULT_OK) &&
-                (uartReady == TRUE))
+            if (uartReady == TRUE)
             {
-                if (sendADCValue(g_tmadcAn41RawResult) != TRUE)
+                /* Process input received during conversion before deciding to print. */
+                consolePoll();
+
+                if ((g_tmadcAn41SamplingEnabled == TRUE) &&
+                    (g_tmadcAn41Status == TMADC_AN41_STATUS_RESULT_OK) &&
+                    (consoleCommandInProgress() == FALSE))
                 {
-                    g_uartStatus = UART_STATUS_TX_ERROR;
-                }
-                else
-                {
-                    g_uartStatus = UART_STATUS_READY;
+                    if (sendADCValue(g_tmadcAn41RawResult) != TRUE)
+                    {
+                        g_uartStatus = UART_STATUS_TX_ERROR;
+                    }
+                    else
+                    {
+                        g_uartStatus = UART_STATUS_READY;
+                    }
                 }
             }
         }

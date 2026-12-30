@@ -8,5 +8,6 @@
 
 void consoleInit(void);
 void consolePoll(void);
+boolean consoleCommandInProgress(void);
 
 #endif /* CONSOLE_H_ */

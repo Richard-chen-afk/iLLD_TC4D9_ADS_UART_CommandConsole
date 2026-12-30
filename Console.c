@@ -313,3 +313,9 @@ void consolePoll(void)
         consoleProcessByte(data);
     }
 }
+
+/* Keep periodic ADC output from interrupting a command being entered. */
+boolean consoleCommandInProgress(void)
+{
+    return ((g_consoleCommandLength > 0u) || (g_consoleCommandOverflow == TRUE)) ? TRUE : FALSE;
+}
